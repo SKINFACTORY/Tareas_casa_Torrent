@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tareas Casa">
+<meta name="theme-color" content="#0f4c81">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Tareas Casa</title>
+<style>
+:root{--blue:#0f4c81;--green:#16a34a;--amber:#f59e0b;--red:#ef4444;--bg:#eef4fa;--line:#dfe7ef;--muted:#64748b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:#172233;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:98px}
+header{background:linear-gradient(135deg,#0f4c81,#1a6fb5 60%,#38bdf8);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 18px;border-radius:0 0 26px 26px;box-shadow:0 8px 24px rgba(15,76,129,.25)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:22px}
+h1{margin:0;font-size:19px}
+.sync{font-size:11px;opacity:.95;margin-top:2px}
+.me{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:99px;padding:8px 12px;font-weight:700;font-size:13px}
+.datebox{margin-top:12px;background:rgba(255,255,255,.16);border-radius:16px;padding:10px}
+.date-row{display:flex;gap:8px}
+.date-row input{flex:1;min-width:0;border:0;border-radius:11px;padding:11px;font-size:15px;background:#fff;color:#172233}
+.date-row button{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:11px;padding:0 14px;font-size:20px}
+.dayname{font-size:12.5px;margin:8px 2px 0;opacity:.95;text-transform:capitalize}
+.progress{margin-top:10px;background:rgba(255,255,255,.18);border-radius:14px;padding:10px}
+.ptop{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:6px}
+.bar{height:9px;background:rgba(255,255,255,.35);border-radius:99px;overflow:hidden}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,#a7f3d0,#22c55e);transition:width .3s}
+main{padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center}
+.stat b{font-size:20px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:#fff;border:1px solid var(--line);color:#334155;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:650}
+.chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+h2{font-size:16px;margin:14px 4px 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px;margin-bottom:10px;box-shadow:0 4px 14px rgba(15,76,129,.06)}
+.row{display:flex;gap:11px}
+.check{width:24px;height:24px;flex:0 0 auto;accent-color:var(--green);margin-top:2px}
+.title{font-size:15px;font-weight:650;line-height:1.35}
+.card.done .title{color:#7c8794;text-decoration:line-through}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tag{font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;background:#f1f5f9;color:#475569}
+.tag.blue{background:#dbeafe;color:#1d4ed8}.tag.green{background:#dcfce7;color:#15803d}.tag.amber{background:#fef3c7;color:#b45309}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+select,input[type=text],input[type=number]{width:100%;background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:11px;font-size:14px;color:#172233}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+select.ok{background-color:#ecfdf5;border-color:#86efac}select.wait{background-color:#fff7ed;border-color:#fdba74}
+.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;background:var(--blue);color:#fff;width:100%}
+.btn.green{background:var(--green)}.btn.light{background:#e0f2fe;color:#075985}.btn.red{background:#fee2e2;color:#b91c1c}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#dbe7f3;padding:4px;border-radius:12px;margin-bottom:10px}
+.seg button{border:0;background:none;padding:9px;border-radius:9px;font-weight:700;color:#475569}
+.seg button.active{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.empty{background:#fff;border:1px dashed #b8c7d6;border-radius:18px;padding:22px;text-align:center;color:var(--muted)}
+.person{display:flex;justify-content:space-between;align-items:center}
+.count{background:#dcfce7;color:#15803d;font-weight:800;border-radius:99px;padding:3px 10px;font-size:13px}
+.item{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-top:1px solid #eef2f6}
+.item small{color:var(--muted);white-space:nowrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form{display:grid;gap:8px}
+.lbl{font-size:12px;font-weight:700;color:#475569;margin:2px 2px -2px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:10.5px;color:#64748b;font-weight:650;position:relative}
+nav button.active{color:var(--blue)}nav span.i{display:block;font-size:21px;margin-bottom:2px}
+.badge{position:absolute;top:4px;left:55%;background:var(--red);color:#fff;border-radius:99px;font-size:10px;padding:1px 6px;font-weight:800}
+.toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);background:#172233;color:#fff;padding:13px 15px;border-radius:14px;z-index:60;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.3);transform:translateY(-150%);transition:transform .3s}
+.toast.show{transform:none}
+.overlay{position:fixed;inset:0;background:linear-gradient(135deg,#0f4c81,#38bdf8);z-index:80;display:none;align-items:center;justify-content:center;padding:24px}
+.overlay.show{display:flex}
+.overlay .box{background:#fff;border-radius:24px;padding:22px;width:100%;max-width:380px;text-align:center}
+.overlay .box button{margin-top:10px}
+.note{font-size:12px;color:var(--muted);margin:10px 4px;text-align:center}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="overlay" id="who"><div class="box"><div style="font-size:44px">🏠</div><h2 style="margin:6px 0 4px">¿Quién eres?</h2><p class="note">Elige tu nombre. Se recordará en este móvil.</p>
+<button class="btn" onclick="setMe('Tatiane')">👩 Tatiane</button><button class="btn" onclick="setMe('Héctor')">👨 Héctor</button><button class="btn" onclick="setMe('Lucas')">🧒 Lucas</button></div></div>
+
+<header>
+ <div class="top">
+  <div class="brand"><div class="logo">🏠</div><div><h1>Tareas Casa</h1><div class="sync" id="sync">⚪ Iniciando…</div></div></div>
+  <button class="me" id="meBtn" onclick="document.getElementById('who').classList.add('show')">👤</button>
+ </div>
+ <div class="datebox">
+  <div class="date-row"><button onclick="changeDay(-1)">‹</button><input id="date" type="date" onchange="setDate(this.value)"><button onclick="changeDay(1)">›</button></div>
+  <div class="dayname" id="dayname"></div>
+ </div>
+ <div class="progress"><div class="ptop"><span>Progreso del día</span><span id="pct">0%</span></div><div class="bar"><div id="bar"></div></div></div>
+</header>
+<main id="main"></main>
+<nav>
+ <button data-v="dia" onclick="setView('dia')"><span class="i">📋</span>Día</button>
+ <button data-v="mis" onclick="setView('mis')"><span class="i">🧹</span>Mis tareas</button>
+ <button data-v="casa" onclick="setView('casa')"><span class="i">👥</span>Hoy en casa</button>
+ <button data-v="comidas" onclick="setView('comidas')"><span class="i">🍽️</span>Comidas</button>
+ <button data-v="avisos" onclick="setView('avisos')"><span class="i">🔔</span>Avisos<b class="badge" id="badge" style="display:none">0</b></button>
+</nav>
+<script src="firebase-config.js"></script>
+<script>
+const PEOPLE=['Tatiane','Héctor','Lucas'];
+const STATUS=['Pendiente','En curso','Hecho','No aplica'];
+const SCHEDULE=[
+['Diaria','Toda la casa','Hacer camas','10 min'],['Diaria','Toda la casa','Recoger y ordenar objetos','10 min'],
+['Diaria','Cocina','Limpiar encimera y fregadero','10 min'],['Diaria','Cocina y comedor','Limpiar mesa después de comidas','10 min'],
+['Diaria','Hall, cocina y salón','Barrer o aspirar zonas de paso','10 min'],['Diaria','Habitación oficina','Limpiar cajón de heces automático','10 min'],
+['Diaria','Habitación oficina','Revisar agua y comida de gatos','5 min'],['Diaria','Cocina y baños','Sacar basura si está llena','5 min'],
+['Diaria','Porche entrada','Revisar porche de entrada','5 min'],['Diaria','Toda la casa','Ventilar habitaciones y salón','5 min'],
+['Lunes','Cocina','Barrer y fregar suelo','20 min'],['Lunes','Cocina','Vaciar nevera y revisar caducidades','15 min'],
+['Lunes','Comedor','Aspirar con aspirador DREAME','15 min'],['Lunes','Salón','Aspirar con aspirador ROBOROCK','15 min'],
+['Lunes','Hall de entrada','Barrer, fregar y ordenar zapatos y abrigos','15 min'],
+['Martes','Baño de servicio','Limpiar lavabo, inodoro, espejo y grifería','20 min'],['Martes','Baño principal','Limpiar WC, lavabo, ducha/bañera y espejo','30 min'],
+['Martes','Baño secundario','Limpiar WC, lavabo, ducha y espejo','25 min'],['Martes','Cocina','Limpiar microondas, campana y electrodomésticos','20 min'],
+['Miércoles','Habitación principal','Cambiar sábanas, aspirar y limpieza general','35 min'],
+['Miércoles','Habitación invitados','Cambiar sábanas, aspirar con DREAME y ordenar','35 min'],
+['Miércoles','Habitación invitados','Ordenar y limpiar escritorio y ordenador de Lucas','20 min'],
+['Jueves','Habitación Lucas','Cambio de sábanas y limpieza general','30 min'],['Jueves','Habitación Lucas','Limpiar cajones y armarios','25 min'],
+['Jueves','Habitación Lucas','Separar ropa para lavar','10 min'],['Jueves','Habitación oficina','Aspirar con aspirador manual ROBOROCK','15 min'],
+['Jueves','Habitación oficina','Limpiar comedero y bebedero automáticos; revisar y reponer','20 min'],
+['Viernes','Exterior trasero','Revisar lavadora, tendero y mobiliario de jardín','25 min'],
+['Viernes','Exterior trasero','Revisar y limpiar neveras de servicio','20 min'],
+['Viernes','Caseto / despensa','Ordenar, revisar existencias y limpiar','25 min'],
+['Sábado','Porche de entrada','Barrer, quitar hojas y limpiar felpudo','20 min'],['Sábado','Porche trasero','Barrer, quitar hojas y revisar mobiliario','20 min'],
+['Sábado','Zonas comunes','Cortar hierba y revisar zonas exteriores','45 min'],
+['Domingo','Toda la casa','Vaciar papeleras, cambiar bolsas y revisar productos','15 min'],
+['Domingo','Toda la casa','Planificar comidas, compra y tareas de la semana','20 min'],
+['Mensual','Cocina','Limpiar interior de nevera y congelador','30 min'],['Mensual','Cocina','Limpiar campana y filtros','20 min'],
+['Mensual','Cocina','Limpiar horno y microondas a fondo','30 min'],['Mensual','Baños','Limpiar desagües y sifones','20 min'],
+['Mensual','Toda la casa','Limpiar ventanas, cristales y marcos','40 min'],['Mensual','Lavadora exterior','Revisar filtros y tambor','15 min'],
+['Mensual','Caseto de almacenaje','Revisar existencias y reposición','15 min'],
+['Según necesidad','Tendero','Retirar ropa seca del tendero','10 min'],['Según necesidad','Habitación oficina','Reponer comida, agua y arena de gatos','10 min']
+].map((t,i)=>({id:'s'+i,when:t[0],zone:t[1],title:t[2],time:t[3],kind:'sched'}));
+const DUST=['Salón','Comedor','Habitación Lucas','Habitación principal','Habitación oficina','Habitación invitados'];
+const INDIV=[
+['Cocina','Limpieza cocina','20 min'],['Baño','Limpieza baño','25 min'],['Baño','Secar cristales del baño','10 min'],
+['Baño','Recoger toallas de baño','5 min'],['Baño','Limpiar WC','10 min'],['Baño','Limpiar bañera o ducha','15 min'],
+...DUST.map(z=>[z,'Limpiar polvo – '+z,'10 min']),
+['Casa','Barrer','15 min'],['Casa','Fregar','20 min'],['Cocina','Poner lavaplatos','10 min'],
+['Exterior','Recoger ropa del tendedero','10 min'],['Exterior','Limpieza patio','30 min'],['Exterior','Lavar coche','40 min'],
+['Planta baja','Limpieza de cristales planta baja','30 min'],['Planta alta','Limpieza de cristales planta alta','30 min'],
+['Casa','Aspirar','20 min'],['Casa','Recoger basura','10 min'],['Casa','Llevar basura a la calle','5 min']
+].map((t,i)=>({id:'i'+i,when:'Individual',zone:t[0],title:t[1],time:t[2],kind:'indiv'}));
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const eur=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(n||0);
+const hhmm=ts=>ts?new Date(ts).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'';
+
+let me=localStorage.getItem('tc_me')||'';
+let date=iso(new Date());
+let view='dia', zoneF='all', showDone=false;
+let T={}, MEALS=[], NOTICES=[], firstNotices=true, lastRead=0;
+let unsubs=[], online=navigator.onLine;
+
+const Local={
+ data:JSON.parse(localStorage.getItem('tc_local')||'{"tasks":{},"meals":{},"notices":{}}'),subs:[],
+ save(){localStorage.setItem('tc_local',JSON.stringify(this.data));this.subs.forEach(s=>s())},
+ sub(col,cons,opts,cb){
+  const run=()=>{let a=Object.entries(this.data[col]).map(([id,v])=>Object.assign({id},v));
+   cons.forEach(([f,op,v])=>{a=a.filter(x=>op==='=='?x[f]===v:op==='>='?x[f]>=v:x[f]<=v)});
+   if(opts.order)a.sort((x,y)=>y[opts.order]-x[opts.order]);if(opts.limit)a=a.slice(0,opts.limit);cb(a,[],false)};
+  this.subs.push(run);run();return()=>{this.subs=this.subs.filter(x=>x!==run)}},
+ async set(col,id,v){this.data[col][id]=Object.assign({},this.data[col][id]||{},v);this.save()},
+ async add(col,v){this.data[col]['l'+Date.now()+Math.random().toString(36).slice(2,6)]=v;this.save()},
+ async del(col,id){delete this.data[col][id];this.save()}
+};
+let DB=Local, mode='local', fb=null;
+
+async function initCloud(){
+ const cfg=window.FIREBASE_CONFIG;
+ if(!cfg||!cfg.projectId){setSync();return}
+ try{
+  const base='https://www.gstatic.com/firebasejs/10.12.2/';
+  const A=await import(base+'firebase-app.js'), F=await import(base+'firebase-firestore.js');
+  const app=A.initializeApp(cfg);
+  let db;
+  try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+  DB={
+   sub(col,cons,opts,cb){
+    const parts=cons.map(c=>F.where(c[0],c[1],c[2]));
+    if(opts.order)parts.push(F.orderBy(opts.order,'desc'),F.limit(opts.limit||50));
+    const q=F.query(F.collection(db,col),...parts);
+    return F.onSnapshot(q,s=>cb(s.docs.map(d=>Object.assign({id:d.id},d.data())),s.docChanges().filter(c=>c.type==='added').map(c=>Object.assign({id:c.doc.id},c.doc.data())),s.metadata.hasPendingWrites||s.metadata.fromCache),e=>{console.error(e);setSync('error')})},
+   set(col,id,v){return F.setDoc(F.doc(db,col,id),v,{merge:true})},
+   add(col,v){return F.addDoc(F.collection(db,col),v)},
+   del(col,id){return F.deleteDoc(F.doc(db,col,id))}
+  };
+  mode='cloud';
+ }catch(e){console.error(e);mode='local';DB=Local;setSync('error')}
+}
+
+function setSync(s){
+ let t='⚪ Modo local (sin sincronizar)';
+ if(mode==='cloud')t=!online?'🟠 Sin conexión · se enviará al volver':s==='pending'?'🟡 Sincronizando…':'🟢 Sincronizado con la familia';
+ if(s==='error')t='🔴 Error de conexión con la base de datos';
+ $('sync').textContent=t;
+}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),4500)}
+async function osNotify(t){
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ try{const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification('Tareas Casa',{body:t,icon:'icon-192.png',badge:'icon-192.png',tag:'tc-'+Date.now()});else new Notification('Tareas Casa',{body:t})}catch(e){}
+}
+async function notify(text){await DB.add('notices',{ts:Date.now(),by:me,text})}
+
+function subscribeAll(){
+ unsubs.forEach(u=>u&&u());unsubs=[];
+ T={};
+ unsubs.push(DB.sub('tasks',[['date','==',date]],{},(arr,ch,p)=>{T={};arr.forEach(x=>{T[x.taskId]=x});setSync(p?'pending':'');render()}));
+ const ms=date.slice(0,7)+'-01', me2=date.slice(0,7)+'-31';
+ unsubs.push(DB.sub('meals',[['date','>=',ms],['date','<=',me2]],{},(arr)=>{MEALS=arr;render()}));
+}
+function subscribeNotices(){
+ DB.sub('notices',[],{order:'ts',limit:60},(arr,ch)=>{
+  NOTICES=arr;
+  if(!firstNotices){ch.forEach(n=>{if(n.by!==me&&n.ts>Date.now()-120000){toast('🔔 '+n.text);osNotify(n.text)}})}
+  firstNotices=false;
+  if(view==='avisos')markRead();
+  render();
+ });
+}
+function markRead(){lastRead=Date.now();localStorage.setItem('tc_read_'+me,String(lastRead))}
+function unread(){return NOTICES.filter(n=>n.by!==me&&n.ts>lastRead).length}
+
+function findTask(id){
+ if(T[id]&&T[id].kind==='custom')return{id,title:T[id].title,zone:T[id].zone,time:T[id].time||'',kind:'custom'};
+ return SCHEDULE.find(t=>t.id===id)||INDIV.find(t=>t.id===id);
+}
+function weekdayName(){const w=new Date(date+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long'});return w.charAt(0).toUpperCase()+w.slice(1)}
+function schedForDay(){const w=weekdayName();return SCHEDULE.filter(t=>t.when===w||['Diaria','Mensual','Según necesidad'].includes(t.when))}
+function st(id){return T[id]||{}}
+function isDone(id){return st(id).status==='Hecho'}
+function isOpen(id){const s=st(id).status;return !s||s==='Pendiente'||s==='En curso'}
+
+async function patchTask(id,patch){
+ const t=findTask(id);if(!t)return;
+ await DB.set('tasks',date+'__'+id,Object.assign({date,taskId:id,title:t.title,zone:t.zone,time:t.time,kind:t.kind},patch,{updatedBy:me,updatedAt:Date.now()}));
+}
+async function setStatus(id,s){
+ const t=findTask(id);
+ if(s==='Hecho'){await patchTask(id,{status:'Hecho',doneBy:me,doneAt:Date.now()});await notify(me+' ha terminado: '+t.title);toast('✅ Hecho: '+t.title)}
+ else await patchTask(id,{status:s,doneBy:null,doneAt:null});
+}
+async function setAssignee(id,p){
+ const t=findTask(id);await patchTask(id,{assignee:p});
+ if(p&&p!==me)await notify(me+' ha asignado a '+p+': '+t.title);
+}
+async function addCustom(){
+ const title=$('ctitle').value.trim();if(!title)return;
+ const zone=$('czone').value.trim()||'Casa',who=$('cwho').value;
+ const id='c_'+Date.now();
+ await DB.set('tasks',date+'__'+id,{date,taskId:id,title,zone,time:'',kind:'custom',status:'Pendiente',assignee:who,updatedBy:me,updatedAt:Date.now()});
+ await notify(me+' ha añadido una tarea'+(who?' para '+who:'')+': '+title);
+ $('ctitle').value='';$('czone').value='';
+}
+async function addMeal(){
+ const mt=$('mtype').value,mod=$('mmod').value,what=$('mwhat').value.trim(),place=$('mplace').value.trim();
+ const amount=parseFloat(String($('mamt').value).replace(',','.'))||0,cook=$('mcook').value,paid=$('mpaid').value;
+ if(!what&&!place){toast('Escribe qué se comió o dónde');return}
+ await DB.add('meals',{date,mealType:mt,mode:mod,what,place,amount:mod==='casa'?0:amount,cookedBy:mod==='casa'?cook:'',paidBy:mod==='casa'?'':paid,createdBy:me,ts:Date.now()});
+ const txt=mod==='casa'?me+' registró '+mt.toLowerCase()+': '+(cook||me)+' cocinó '+what:mod==='domicilio'?me+' registró '+mt.toLowerCase()+' a domicilio: '+what+' ('+eur(amount)+', pagó '+paid+')':me+' registró '+mt.toLowerCase()+' fuera: '+(place||what)+' ('+eur(amount)+', pagó '+paid+')';
+ await notify(txt);
+ ['mwhat','mplace','mamt'].forEach(i=>$(i).value='');toast('Comida registrada');
+}
+async function delMeal(id){if(confirm('¿Borrar este registro?'))await DB.del('meals',id)}
+function setMe(p){me=p;localStorage.setItem('tc_me',p);lastRead=parseInt(localStorage.getItem('tc_read_'+p)||'0');$('who').classList.remove('show');$('meBtn').textContent='👤 '+p;render()}
+function setDate(v){if(v){date=v;subscribeAll();render()}}
+function changeDay(n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);date=iso(d);$('date').value=date;subscribeAll();render()}
+function setView(v){view=v;if(v==='avisos')markRead();render();window.scrollTo(0,0)}
+function setZone(z){zoneF=z;render()}
+function setShowDone(v){showDone=v;render()}
+async function enableNotif(){
+ if(!('Notification' in window)){toast('Este navegador no admite notificaciones. Abre la app desde el icono de inicio.');return}
+ const r=await Notification.requestPermission();toast(r==='granted'?'Notificaciones activadas':'Permiso no concedido');render();
+}
+
+function taskCard(t,opts){
+ opts=opts||{};const s=st(t.id),done=s.status==='Hecho';
+ const tag=t.when&&t.when!=='Individual'?'<span class="tag '+(t.when==='Diaria'?'green':t.when==='Mensual'||t.when==='Según necesidad'?'amber':'blue')+'">'+esc(t.when)+'</span>':'';
+ const doneBy=done?'<span class="tag green">✔ '+esc(s.doneBy||'')+' · '+hhmm(s.doneAt)+'</span>':'';
+ const assign='<select onchange="setAssignee(\''+t.id+'\',this.value)"><option value="">👤 Responsable</option>'+PEOPLE.map(p=>'<option '+(s.assignee===p?'selected':'')+'>'+p+'</option>').join('')+'</select>';
+ const stat='<select class="'+(done?'ok':'wait')+'" onchange="setStatus(\''+t.id+'\',this.value)">'+STATUS.map(x=>'<option '+((s.status||'Pendiente')===x?'selected':'')+'>'+x+'</option>').join('')+'</select>';
+ const btn=opts.big?'<button class="btn green" style="margin-top:10px" onclick="setStatus(\''+t.id+'\',\''+(done?'Pendiente':'Hecho')+'\')">'+(done?'↩ Deshacer':'✅ Hecho por mí')+'</button>':'';
+ return '<div class="card '+(done?'done':'')+'"><div class="row">'+(opts.big?'':'<input class="check" type="checkbox" '+(done?'checked':'')+' onchange="setStatus(\''+t.id+'\',this.checked?\'Hecho\':\'Pendiente\')">')+
+ '<div style="flex:1"><div class="title">'+esc(t.title)+'</div><div class="tags"><span class="tag blue">'+esc(t.zone)+'</span>'+tag+(t.time?'<span class="tag">'+esc(t.time)+'</span>':'')+doneBy+'</div>'+
+ '<div class="controls">'+assign+stat+'</div>'+btn+'</div></div></div>';
+}
+
+function viewDia(){
+ const list=schedForDay();
+ const zones=[...new Set(list.map(t=>t.zone))];
+ const f=list.filter(t=>(zoneF==='all'||t.zone===zoneF)&&(showDone?isDone(t.id):isOpen(t.id)));
+ return '<div class="seg"><button class="'+(!showDone?'active':'')+'" onclick="setShowDone(false)">⏳ Pendientes</button><button class="'+(showDone?'active':'')+'" onclick="setShowDone(true)">✅ Hechas</button></div>'+
+ '<div class="chips"><button class="chip '+(zoneF==='all'?'active':'')+'" onclick="setZone(\'all\')">🏠 Todas</button>'+zones.map(z=>'<button class="chip '+(zoneF===z?'active':'')+'" data-z="'+esc(z)+'" onclick="setZone(this.dataset.z)">'+esc(z)+'</button>').join('')+'</div>'+
+ '<h2>Tareas de '+esc(weekdayName().toLowerCase())+' y diarias</h2>'+(f.map(t=>taskCard(t)).join('')||'<div class="empty">'+(showDone?'Aún no hay tareas hechas.':'🎉 No quedan tareas pendientes.')+'</div>');
+}
+function poolTasks(){
+ const custom=Object.values(T).filter(x=>x.kind==='custom').map(x=>({id:x.taskId,title:x.title,zone:x.zone,time:'',kind:'custom'}));
+ return INDIV.concat(custom);
+}
+function viewMis(){
+ const pool=poolTasks().filter(t=>{const s=st(t.id);return(isOpen(t.id))&&(!s.assignee||s.assignee===me)});
+ const zones=[...new Set(pool.map(t=>t.zone))];
+ const f=pool.filter(t=>zoneF==='all'||t.zone===zoneF);
+ const form='<div class="card"><div class="title">➕ Añadir tarea nueva</div><div class="form" style="margin-top:8px"><input id="ctitle" type="text" placeholder="Nombre de la tarea"><div class="grid2"><input id="czone" type="text" placeholder="Zona (opcional)"><select id="cwho"><option value="">👤 Sin asignar</option>'+PEOPLE.map(p=>'<option>'+p+'</option>').join('')+'</select></div><button class="btn light" onclick="addCustom()">Añadir a hoy</button></div></div>';
+ return '<h2>Tareas individuales de '+esc(me||'…')+'</h2><p class="note" style="text-align:left;margin-top:-6px">Al marcarlas como hechas salen de la lista y aparecen en “Hoy en casa” para los demás.</p>'+
+ '<div class="chips"><button class="chip '+(zoneF==='all'?'active':'')+'" onclick="setZone(\'all\')">🏠 Todas</button>'+zones.map(z=>'<button class="chip '+(zoneF===z?'active':'')+'" data-z="'+esc(z)+'" onclick="setZone(this.dataset.z)">'+esc(z)+'</button>').join('')+'</div>'+
+ (f.map(t=>taskCard(t,{big:true})).join('')||'<div class="empty">🎉 No quedan tareas individuales.</div>')+form;
+}
+function viewCasa(){
+ const done=Object.values(T).filter(x=>x.status==='Hecho');
+ const out=PEOPLE.map(p=>{
+  const mine=done.filter(x=>x.doneBy===p).sort((a,b)=>(a.doneAt||0)-(b.doneAt||0));
+  const meals=MEALS.filter(m=>m.date===date&&(m.cookedBy===p||m.paidBy===p));
+  return '<div class="card"><div class="person"><div class="title">'+(p==='Tatiane'?'👩':p==='Lucas'?'🧒':'👨')+' '+p+(p===me?' (tú)':'')+'</div><span class="count">'+mine.length+' tareas</span></div>'+
+  (mine.map(x=>'<div class="item"><span>'+esc(x.title)+'<br><small>'+esc(x.zone||'')+'</small></span><small>'+hhmm(x.doneAt)+'</small></div>').join('')||'<div class="item"><small>Todavía no ha hecho tareas hoy.</small></div>')+
+  (meals.length?'<div class="item"><b>🍽️ Comidas</b></div>'+meals.map(m=>'<div class="item"><span>'+esc(m.mealType)+': '+(m.mode==='casa'?'cocinó '+esc(m.what):m.mode==='domicilio'?'pagó pedido '+esc(m.what):'pagó fuera '+esc(m.place||m.what))+'</span><small>'+(m.amount?eur(m.amount):'')+'</small></div>').join(''):'')+'</div>';
+ }).join('');
+ const total=MEALS.filter(m=>m.date===date).reduce((a,m)=>a+(m.amount||0),0);
+ return '<h2>Qué se ha hecho hoy</h2>'+out+'<div class="card"><div class="person"><div class="title">💶 Gasto en comidas hoy</div><span class="count">'+eur(total)+'</span></div></div>';
+}
+function viewComidas(){
+ const day=MEALS.filter(m=>m.date===date).sort((a,b)=>a.ts-b.ts);
+ const totDay=day.reduce((a,m)=>a+(m.amount||0),0),totMonth=MEALS.reduce((a,m)=>a+(m.amount||0),0);
+ const byP=PEOPLE.map(p=>[p,MEALS.filter(m=>m.paidBy===p).reduce((a,m)=>a+(m.amount||0),0)]);
+ const opt=a=>a.map(x=>'<option>'+x+'</option>').join('');
+ const form='<div class="card"><div class="title">➕ Registrar comida</div><div class="form" style="margin-top:8px">'+
+ '<div class="grid2"><div><div class="lbl">Momento</div><select id="mtype">'+opt(['Desayuno','Comida','Cena'])+'</select></div><div><div class="lbl">Tipo</div><select id="mmod" onchange="toggleMeal()"><option value="casa">🏠 Cocinado en casa</option><option value="domicilio">🛵 Pedido a domicilio</option><option value="fuera">🍴 Fuera de casa</option></select></div></div>'+
+ '<div id="fcook"><div class="lbl">Quién cocinó</div><select id="mcook">'+opt(PEOPLE)+'</select></div>'+
+ '<div><div class="lbl">Qué se comió</div><input id="mwhat" type="text" placeholder="Ej: paella, pizza, hamburguesas"></div>'+
+ '<div id="fplace" style="display:none"><div class="lbl">Lugar / restaurante</div><input id="mplace" type="text" placeholder="Nombre del sitio"></div>'+
+ '<div id="fpay" style="display:none" class="grid2"><div><div class="lbl">Importe (€)</div><input id="mamt" type="number" inputmode="decimal" step="0.01" placeholder="0,00"></div><div><div class="lbl">Quién pagó</div><select id="mpaid">'+opt(PEOPLE)+'</select></div></div>'+
+ '<button class="btn" onclick="addMeal()">Guardar</button></div></div>';
+ const list=day.map(m=>'<div class="card"><div class="person"><div class="title">'+(m.mode==='casa'?'🏠':m.mode==='domicilio'?'🛵':'🍴')+' '+esc(m.mealType)+'</div><span class="count">'+(m.amount?eur(m.amount):'—')+'</span></div><div class="item"><span>'+(m.mode==='casa'?'Cocinó <b>'+esc(m.cookedBy)+'</b>: '+esc(m.what):m.mode==='domicilio'?'Pedido: '+esc(m.what)+' · pagó <b>'+esc(m.paidBy)+'</b>':'Fuera: '+esc(m.place||m.what)+(m.place&&m.what?' ('+esc(m.what)+')':'')+' · pagó <b>'+esc(m.paidBy)+'</b>')+'</span><small>'+hhmm(m.ts)+'</small></div><button class="btn red" style="margin-top:8px;padding:8px" onclick="delMeal(\''+m.id+'\')">Borrar</button></div>').join('');
+ const sum='<div class="stats"><div class="stat"><b>'+eur(totDay)+'</b><span>Hoy</span></div><div class="stat"><b>'+eur(totMonth)+'</b><span>Mes</span></div><div class="stat"><b>'+day.length+'</b><span>Registros hoy</span></div></div>'+
+ '<div class="card"><div class="title">Pagado este mes por persona</div>'+byP.map(x=>'<div class="item"><span>'+x[0]+'</span><b>'+eur(x[1])+'</b></div>').join('')+'</div>';
+ return sum+form+'<h2>Registros del día</h2>'+(list||'<div class="empty">Sin comidas registradas este día.</div>');
+}
+function toggleMeal(){
+ const m=$('mmod').value;
+ $('fcook').style.display=m==='casa'?'':'none';$('fplace').style.display=m==='fuera'?'':'none';$('fpay').style.display=m==='casa'?'none':'';
+}
+function viewAvisos(){
+ const perm='Notification' in window?Notification.permission:'unsupported';
+ const box='<div class="card"><div class="title">🔔 Notificaciones del móvil</div><p class="note" style="text-align:left">Estado: <b>'+(perm==='granted'?'activadas':perm==='denied'?'bloqueadas en Ajustes':perm==='unsupported'?'no disponibles (abre la app desde el icono de inicio)':'sin activar')+'</b>. Se muestran cuando otro habitante hace algo y la app está abierta o en segundo plano reciente.</p>'+(perm==='granted'?'':'<button class="btn light" onclick="enableNotif()">Activar notificaciones</button>')+'</div>';
+ const l=NOTICES.map(n=>'<div class="card"><div class="title" style="font-size:14px">'+esc(n.text)+'</div><div class="tags"><span class="tag blue">'+esc(n.by)+'</span><span class="tag">'+new Date(n.ts).toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span></div></div>').join('');
+ return box+'<h2>Historial de avisos</h2>'+(l||'<div class="empty">Aún no hay avisos.</div>');
+}
+function progress(){
+ const l=schedForDay().filter(t=>st(t.id).status!=='No aplica');const d=l.filter(t=>isDone(t.id)).length;
+ const p=l.length?Math.round(d/l.length*100):0;$('pct').textContent=p+'% ('+d+'/'+l.length+')';$('bar').style.width=p+'%';
+}
+function render(){
+ if(!$('main'))return;
+ $('date').value=date;$('dayname').textContent=new Date(date+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('meBtn').textContent='👤 '+(me||'Elegir');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===view));
+ const u=unread();const bd=$('badge');bd.style.display=u?'':'none';bd.textContent=u;
+ const active=document.activeElement;if(active&&['INPUT','SELECT'].includes(active.tagName)&&active.closest('#main')&&['ctitle','czone','cwho','mwhat','mplace','mamt','mtype','mmod','mcook','mpaid'].includes(active.id)){progress();return}
+ const v={dia:viewDia,mis:viewMis,casa:viewCasa,comidas:viewComidas,avisos:viewAvisos}[view];
+ $('main').innerHTML=v();progress();
+ if(view==='comidas')toggleMeal();
+}
+window.addEventListener('online',()=>{online=true;setSync();});
+window.addEventListener('offline',()=>{online=false;setSync();});
+(async function(){
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ await initCloud();setSync();
+ if(me){lastRead=parseInt(localStorage.getItem('tc_read_'+me)||'0')}else $('who').classList.add('show');
+ subscribeAll();subscribeNotices();render();
+ setInterval(()=>{if(document.visibilityState==='visible')render()},60000);
+})();
+</script>
+</body>
+</html>
