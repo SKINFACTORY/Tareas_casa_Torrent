@@ -1,13 +1,8 @@
-// Pega aquí la configuración de tu proyecto Firebase (Configuración del proyecto > Tus apps > Web).
-// Si lo dejas en null, la app funciona en MODO LOCAL (sin sincronizar entre móviles).
-window.FIREBASE_CONFIG = null;
-/* Ejemplo:
 window.FIREBASE_CONFIG = {
-  apiKey: "...",
-  authDomain: "tu-proyecto.firebaseapp.com",
-  projectId: "tu-proyecto",
-  storageBucket: "tu-proyecto.appspot.com",
-  messagingSenderId: "...",
-  appId: "..."
+  apiKey: "AIzaSyDnogTPm_KZAgnNsIec4sdgY0JNEY324mk",
+  authDomain: "https://firebaseapp.com",
+  projectId: "tareas-casa-torrent",
+  storageBucket: "tareas-casa-torrent.firebasestorage.app",
+  messagingSenderId: "220850514413",
+  appId: "1:220850514413:web:7451bd18d5d57c82c11fe4"
 };
-*/
